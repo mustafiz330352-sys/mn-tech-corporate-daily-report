@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MN Tech.ai™ — Corporate Daily Executive Report</title>
+  <style>
+    :root {
+      --bg-main: #0A0A0C; --bg-card: #121217; --bg-soft: #181820; --gold: #D4AF37;
+      --blue-badge: #1D4ED8; --text-main: #F5F5F7; --text-muted: #A1A1AA;
+      --border: rgba(212, 175, 55, 0.25); --ok: #10B981; --warn: #F59E0B; --danger: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-main); color: var(--text-main);
+      font-family: Inter, "Hind Siliguri", "Segoe UI", Arial, sans-serif;
+      line-height: 1.5; padding: 16px; min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; flex: 1 0 auto; }
+    .topbar {
+      background: linear-gradient(135deg, #121217 0%, #19160E 100%); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 14px; position: relative; z-index: 60;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .tm-box {
+      width: 44px; height: 44px; border-radius: 10px; background: var(--blue-badge);
+      border: 1px solid rgba(212, 175, 55, 0.45); display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 18px; font-weight: 700; color: var(--gold); }
+    .brand-ai { color: #FFFFFF; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+    .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(212, 175, 55, 0.16); }
+    .date-btn { background: var(--gold); color: #0A0A0C; border: none; border-radius: 8px; padding: 8px 13px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    input, select { background: var(--bg-soft); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; padding: 8px 10px; font-size: 13px; width: 100%; }
+    input[type="date"] { width: auto; border-color: var(--gold); color: var(--gold); font-weight: 600; padding: 7px 10px; }
+    .topbar .top-controls input[type="date"] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .btn { background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover, .btn.is-active { border-color: var(--gold); color: var(--gold); }
+    .btn-gold { background: var(--gold); color: #0A0A0C; border: none; font-weight: 700; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.4); }
+
+    .header-dept-wrap { position: relative; display: inline-flex; align-items: center; margin-left: auto; }
+    .dept-menu-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.72); background: #111827; color: #f8fafc; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .dept-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 1200; min-width: 265px; padding: 8px; border-radius: 14px; border: 1px solid rgba(212, 175, 55, 0.5); background: #0d1320; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); display: none; }
+    .dept-panel.is-open { display: block; }
+    .dept-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 0; border-radius: 9px; background: transparent; color: #f8fafc; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+    .dept-trigger:hover, .dept-group.is-expanded > .dept-trigger { background: rgba(212, 175, 55, 0.14); color: #f5d77f; }
+    .dept-submenu { display: none; margin: 2px 0 6px 10px; padding-left: 10px; border-left: 2px solid rgba(212, 175, 55, 0.45); }
+    .dept-group.is-expanded > .dept-submenu, .dept-group:hover > .dept-submenu { display: flex; flex-direction: column; gap: 2px; }
+    .dept-submenu a { padding: 7px 10px; border-radius: 7px; color: #cbd5e1; font-size: 12.5px; text-decoration: none; }
+    .dept-submenu a:hover { background: rgba(255,255,255,0.06); color: var(--gold); }
+
+    .status-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+    .stat-val { font-size: 20px; font-weight: 700; color: var(--gold); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .full-width-section { grid-column: 1 / -1; width: 100%; margin-bottom: 14px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--gold); }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .badge-ok { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; }
+    .badge-pending { background: rgba(239, 68, 68, 0.16); color: #FCA5A5; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .acc-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .acc-box { background: var(--bg-soft); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 10px; }
+    .acc-box.is-focus { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35); }
+    .acc-in { color: #6EE7B7; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .acc-out { color: #FCA5A5; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .acc-preview { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; background: rgba(212, 175, 55, 0.08); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; margin-bottom: 10px; }
+    .alert-box { background: rgba(239, 68, 68, 0.09); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 13px; }
+    .history-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .history-mini { background: var(--bg-soft); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 10px 12px; }
+    .history-mini-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .day-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .day-pill { background: var(--bg-soft); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .day-pill.is-active { background: rgba(212, 175, 55, 0.18); border-color: var(--gold); color: var(--gold); font-weight: 700; }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
+    .pill-dot.ok { background: var(--ok); }
+    .pill-dot.warn { background: var(--warn); }
+    .queue-table-wrap { width: 100%; overflow-x: auto; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    th { background: var(--bg-soft); color: var(--gold); }
+    .digest-box { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 12px; white-space: pre-wrap; font-size: 13px; margin-top: 8px; }
+    .share-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-top: 10px; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .muted { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .status-note { font-size: 12px; color: #6EE7B7; margin-top: 8px; min-height: 18px; }
+    footer { width: 100%; max-width: 1280px; margin: 14px auto 0 auto; padding: 12px 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-muted); }
+    footer .brand-gold, .footer .brand-gold { color: var(--gold) !important; font-weight: 700; }
+    @media (max-width: 860px) { .grid-2, .acc-groups, .share-row { grid-template-columns: 1fr; } .header-dept-wrap { margin-left: 0; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="tm-box">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <path d="M15.6 2L6.2 14.2H13.1L12.4 26L21.8 13.8H14.9L15.6 2Z" fill="#FFFFFF" />
+            <path d="M22.2 4.4L23.3 7.1L26 8.2L23.3 9.3L22.2 12L21.1 9.3L18.4 8.2L21.1 7.1L22.2 4.4Z" fill="#D4AF37" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MN Tech<span class="brand-ai">.ai</span>™ — Corporate Daily Executive Report</div>
+          <div class="brand-sub">Executive Suite · 7-Day Report &amp; Digest Ordering Fixed</div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <button type="button" class="date-btn" id="datePickerBtn">📅 Date: <span id="activeDateLabel">2026-12-26</span></button>
+        <input type="date" id="reportDateInput" />
+        <button type="button" class="btn" id="todayBtn">Today</button>
+        <button type="button" class="btn btn-gold" id="generateAllBtn">Run AI Pulse &amp; Alerts</button>
+
+        <div class="header-dept-wrap" id="deptDropdownRoot">
+          <button type="button" class="dept-menu-btn" id="deptMenuBtn" aria-expanded="false"><span>Departments</span> ▾</button>
+          <div class="dept-panel" id="deptMenuPanel" role="menu">
+            <div class="dept-group">
+              <button type="button" class="dept-trigger"><span>Production</span><span>▸</span></button>
+              <div class="dept-submenu"><a href="#sec-production">Daily Target &amp; Actual</a><a href="#sec-pipeline-queue">Production Log</a></div>
+            </div>
+            <div class="dept-group">
+              <button type="button" class="dept-trigger"><span>Output &amp; Delivery</span><span>▸</span></button>
+              <div class="dept-submenu"><a href="#sec-output">Finished Output</a><a href="#sec-pipeline-queue">Delivery Queue</a></div>
+            </div>
+            <div class="dept-group">
+              <button type="button" class="dept-trigger"><span>Sales</span><span>▸</span></button>
+              <div class="dept-submenu"><a href="#sec-sales">Daily Sales</a><a href="#sec-digest">Sales Digest</a></div>
+            </div>
+            <div class="dept-group">
+              <button type="button" class="dept-trigger"><span>Accounts</span><span>▸</span></button>
+              <div class="dept-submenu">
+                <a href="#sec-accounts" onclick="setFlowMode('all')">All Cash &amp; Cheque</a>
+                <a href="#sec-accounts" onclick="setFlowMode('inflow')">▲ Inflow Only</a>
+                <a href="#sec-accounts" onclick="setFlowMode('outflow')">▼ Outflow Only</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="status-strip">
+      <div class="stat-card"><div class="stat-label">Active Date</div><div class="stat-val" id="statDate">—</div></div>
+      <div class="stat-card"><div class="stat-label">Submitted Sections</div><div class="stat-val" id="statSubmitted">0 / 4</div></div>
+      <div class="stat-card"><div class="stat-label">Pending AI Alerts</div><div class="stat-val" id="statPendingAlerts">4</div></div>
+      <div class="stat-card"><div class="stat-label">Daily Net Flow</div><div class="stat-val" id="statNetFlow">$ 0</div><div class="muted" id="statFlowBreakdown">In: $ 0 · Out: $ 0</div></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" id="sec-production">
+        <div class="card-header"><div class="card-title">1. Production Section</div><span class="badge badge-pending" id="badge-production">Pending</span></div>
+        <div class="form-grid">
+          <div><label>Target Units</label><input type="number" id="prod-target" min="0" placeholder="0" /></div>
+          <div><label>Actual Output</label><input type="number" id="prod-actual" min="0" placeholder="0" /></div>
+          <div><label>Notes</label><input type="text" id="prod-note" placeholder="Line or machine notes" /></div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-gold" onclick="saveSection('production')">Save Production</button>
+          <button type="button" class="btn btn-danger" onclick="clearSection('production')">Clear</button>
+        </div>
+      </section>
+
+      <section class="card" id="sec-output">
+        <div class="card-header"><div class="card-title">2. Output &amp; Delivery Section</div><span class="badge badge-pending" id="badge-output">Pending</span></div>
+        <div class="form-grid">
+          <div><label>Finished Output</label><input type="number" id="out-finished" min="0" placeholder="0" /></div>
+          <div><label>Dispatched</label><input type="number" id="out-dispatched" min="0" placeholder="0" /></div>
+          <div><label>Notes</label><input type="text" id="out-note" placeholder="Challan or delivery notes" /></div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-gold" onclick="saveSection('output')">Save Output</button>
+          <button type="button" class="btn btn-danger" onclick="clearSection('output')">Clear</button>
+        </div>
+      </section>
+
+      <section class="card" id="sec-sales">
+        <div class="card-header"><div class="card-title">3. Sales Section</div><span class="badge badge-pending" id="badge-sales">Pending</span></div>
+        <div class="form-grid">
+          <div><label>Daily Sales ($)</label><input type="number" id="sales-amount" min="0" placeholder="0" /></div>
+          <div><label>Orders / Invoices</label><input type="number" id="sales-orders" min="0" placeholder="0" /></div>
+          <div><label>Notes</label><input type="text" id="sales-note" placeholder="Client or follow-up" /></div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-gold" onclick="saveSection('sales')">Save Sales</button>
+          <button type="button" class="btn btn-danger" onclick="clearSection('sales')">Clear</button>
+        </div>
+      </section>
+
+      <section class="card" id="sec-accounts">
+        <div class="card-header">
+          <div class="card-title">4. Accounts (Clean Cash &amp; Cheque)</div>
+          <div class="row-actions" style="margin-top:0;">
+            <button type="button" class="btn is-active" id="btnFlowAll" onclick="setFlowMode('all')">All</button>
+            <button type="button" class="btn" id="btnFlowIn" onclick="setFlowMode('inflow')">▲ Inflow</button>
+            <button type="button" class="btn" id="btnFlowOut" onclick="setFlowMode('outflow')">▼ Outflow</button>
+            <span class="badge badge-pending" id="badge-accounts">Pending</span>
+          </div>
+        </div>
+        <div class="acc-groups">
+          <div class="acc-box" id="boxInflow">
+            <div class="acc-in">▲ Inflow (Received)</div>
+            <div class="form-grid" style="margin-bottom:0;">
+              <div><label>Cash Received ($)</label><input type="number" id="acc-cash-recv" min="0" step="any" placeholder="0" /></div>
+              <div><label>Cheque Received ($)</label><input type="number" id="acc-cheque-recv" min="0" step="any" placeholder="0" /></div>
+            </div>
+          </div>
+          <div class="acc-box" id="boxOutflow">
+            <div class="acc-out">▼ Outflow (Paid / Issued)</div>
+            <div class="form-grid" style="margin-bottom:0;">
+              <div><label>Payment Amount ($)</label><input type="number" id="acc-payment" min="0" step="any" placeholder="0" /></div>
+              <div><label>Cheque Issue ($)</label><input type="number" id="acc-cheque-issue" min="0" step="any" placeholder="0" /></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div><label>Cheque Status</label><select id="acc-cheque-status"><option value="Cleared">Cleared</option><option value="Pending">Pending</option><option value="Post-Dated">Post-Dated</option></select></div>
+          <div><label>Cheque Due Date</label><input type="date" id="acc-cheque-due" style="width:100%;" /></div>
+          <div><label>Bank / Client / Cheque No.</label><input type="text" id="acc-note" placeholder="DBBL · Chq #77412" /></div>
+        </div>
+        <div class="acc-preview" id="accLivePreview"></div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-gold" onclick="saveSection('accounts')">Save Accounts</button>
+          <button type="button" class="btn btn-danger" onclick="clearSection('accounts')">Clear</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card full-width-section" id="sec-alerts">
+      <div class="card-header"><div class="card-title">🚨 AI Alert Messages for Pending Sections</div><span class="badge badge-pending" id="alertCountBadge">0 Alerts</span></div>
+      <div id="sectionAlertsContainer"></div>
+      <div class="row-actions">
+        <button type="button" class="btn" id="copyAlertsBtn">Copy All AI Alerts</button>
+        <button type="button" class="btn btn-gold" id="emailAlertsBtn">📧 Email Alerts</button>
+        <button type="button" class="btn" id="waAlertsBtn">💬 WhatsApp Alerts</button>
+      </div>
+    </section>
+
+    <section class="card full-width-section" id="sec-pipeline-queue">
+      <div class="card-header"><div class="card-title">📋 Daily Reports Queue</div><span class="badge badge-ok">4 Records</span></div>
+      <div class="queue-table-wrap">
+        <table><thead><tr><th>Date</th><th>Section</th><th>Summary</th><th>Remarks</th><th>Status</th></tr></thead><tbody id="pipelineQueueBody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 7-Day Report placed BEFORE Top Management Digest -->
+    <section class="card full-width-section" id="sec-7day-report">
+      <div class="card-header"><div class="card-title">📈 7-Day Report &amp; Comparison</div><span class="badge badge-ok">7 Days</span></div>
+      <div class="history-grid">
+        <div class="history-mini"><div class="muted">7D Avg Sales</div><div class="history-mini-val" id="hAvgSales">$ 0</div></div>
+        <div class="history-mini"><div class="muted">7D Net Flow</div><div class="history-mini-val" id="hSumNet">$ 0</div></div>
+        <div class="history-mini"><div class="muted">7D Completion Rate</div><div class="history-mini-val" id="hCompletionRate">0%</div></div>
+        <div class="history-mini"><div class="muted">Net vs Yesterday</div><div class="history-mini-val" id="hVsPrev">—</div></div>
+      </div>
+      <div class="day-pills" id="sevenDayPills"></div>
+    </section>
+
+    <!-- Top Management Digest placed UNDER 7-Day Report -->
+    <section class="card full-width-section" id="sec-digest">
+      <div class="card-header"><div class="card-title">📲 Top Management Digest</div><span class="badge badge-ok">Ready</span></div>
+      <div class="digest-box" id="managementDigestBox"></div>
+      <div class="share-row">
+        <div><label>Email Address</label><input type="email" id="shareEmailInput" placeholder="mustafiz330352@gmail.com" /></div>
+        <button type="button" class="btn btn-gold" id="sendEmailBtn">📧 Send Email</button>
+      </div>
+      <div class="share-row">
+        <div><label>WhatsApp Number</label><input type="tel" id="shareWaInput" placeholder="+8801711330352" /></div>
+        <button type="button" class="btn btn-gold" id="sendWaBtn">💬 Send WhatsApp</button>
+      </div>
+      <div class="share-row">
+        <div><label>Report / Dashboard Link</label><input type="url" id="shareLinkInput" placeholder="https://mntech.ai/report" /></div>
+        <div class="row-actions" style="margin-top:0;">
+          <button type="button" class="btn" id="copyLinkBtn">🔗 Copy Link</button>
+          <a class="btn btn-gold" id="openLinkBtn" href="#sec-digest" target="_blank" rel="noopener noreferrer">↗ Open Link</a>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn btn-gold" id="copyDigestBtn">Copy Management Digest</button>
+        <button type="button" class="btn" id="downloadJsonBtn">Download JSON</button>
+        <button type="button" class="btn" id="printReportBtn">Print / PDF</button>
+      </div>
+      <div class="status-note" id="actionStatusNote"></div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div><strong class="brand-gold">MN Tech</strong><span class="brand-ai">.ai</span>™ · Corporate Daily Executive Report</div>
+    <div>7-Day Report + Top Management Digest Ready</div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "mntech_daily_pulse_vault_v2";
+    const SECTIONS = ["production", "output", "sales", "accounts"];
+    const SEC_LABELS = { production: "Production Section", output: "Output & Dispatch Section", sales: "Sales Section", accounts: "Accounts Section" };
+    let vault = loadVault();
+    let activeDate = "2026-12-26";
+    let flowMode = "all";
+
+    function getTodayStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+    function num(id) { const v = parseFloat(document.getElementById(id).value); return Number.isFinite(v) ? v : 0; }
+    function fmt(n) { return (Number(n) || 0).toLocaleString(); }
+    function normalizeUrl(raw) {
+      let s = (raw || "").trim();
+      if (!s) return "";
+      s = s.replace(/^(https?:\/\/)+/i, "https://").replace(/^https:\/([^/])/i, "https://$1");
+      return /^https?:\/\//i.test(s) ? s : "https://" + s.replace(/^\/+/, "");
+    }
+    function setStatus(msg) { document.getElementById("actionStatusNote").textContent = msg; }
+    function loadVault() { try { const r = localStorage.getItem(STORAGE_KEY); if (r) { const p = JSON.parse(r); return { settings: p.settings || {}, days: p.days || {} }; } } catch (e) {} return { settings: {}, days: {} }; }
+
+    function persistVault() {
+      const link = normalizeUrl(document.getElementById("shareLinkInput").value);
+      vault.settings.email = document.getElementById("shareEmailInput").value.trim();
+      vault.settings.whatsapp = document.getElementById("shareWaInput").value.trim();
+      vault.settings.link = link;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+      document.getElementById("openLinkBtn").href = link || "#sec-digest";
+    }
+
+    function setFlowMode(mode) {
+      flowMode = mode;
+      const boxIn = document.getElementById("boxInflow");
+      const boxOut = document.getElementById("boxOutflow");
+      boxIn.style.display = mode === "outflow" ? "none" : "";
+      boxOut.style.display = mode === "inflow" ? "none" : "";
+      boxIn.classList.toggle("is-focus", mode === "inflow");
+      boxOut.classList.toggle("is-focus", mode === "outflow");
+      document.getElementById("btnFlowAll").classList.toggle("is-active", mode === "all");
+      document.getElementById("btnFlowIn").classList.toggle("is-active", mode === "inflow");
+      document.getElementById("btnFlowOut").classList.toggle("is-active", mode === "outflow");
+    }
+
+    async function copyToClipboard(text, okMsg) {
+      try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); setStatus(okMsg); return; } } catch (e) {}
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      let copied = false; try { copied = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (copied) setStatus(okMsg); else window.prompt("Copy manually:", text);
+    }
+
+    function dispatchEmail(to, subject, body) {
+      const cleanTo = (to || "").trim();
+      const mailtoUrl = `mailto:${encodeURIComponent(cleanTo)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(cleanTo)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const a = document.createElement("a"); a.href = mailtoUrl; a.style.display = "none";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => { if (document.hasFocus()) { window.open(gmailUrl, "_blank", "noopener,noreferrer"); setStatus("Opened Gmail Compose fallback."); } }, 900);
+      setStatus("Email composer triggered.");
+    }
+
+    function updateAccountsPreview() {
+      const inflow = num("acc-cash-recv") + num("acc-cheque-recv");
+      const outflow = num("acc-payment") + num("acc-cheque-issue");
+      document.getElementById("accLivePreview").innerHTML = `<span>Inflow: <strong>$ ${fmt(inflow)}</strong></span><span>Outflow: <strong>$ ${fmt(outflow)}</strong></span><span>Preview Net: <strong>$ ${fmt(inflow - outflow)}</strong></span>`;
+    }
+
+    function populateForm() {
+      const day = vault.days[activeDate] || {};
+      const p = day.production || {}; document.getElementById("prod-target").value = p.target ?? ""; document.getElementById("prod-actual").value = p.actual ?? ""; document.getElementById("prod-note").value = p.note ?? "";
+      const o = day.output || {}; document.getElementById("out-finished").value = o.finished ?? ""; document.getElementById("out-dispatched").value = o.dispatched ?? ""; document.getElementById("out-note").value = o.note ?? "";
+      const s = day.sales || {}; document.getElementById("sales-amount").value = s.amount ?? ""; document.getElementById("sales-orders").value = s.orders ?? ""; document.getElementById("sales-note").value = s.note ?? "";
+      const a = day.accounts || {}; document.getElementById("acc-cash-recv").value = a.cashRecv ?? ""; document.getElementById("acc-cheque-recv").value = a.chequeRecv ?? ""; document.getElementById("acc-payment").value = a.payment ?? ""; document.getElementById("acc-cheque-issue").value = a.chequeIssue ?? ""; document.getElementById("acc-cheque-status").value = a.chequeStatus || "Cleared"; document.getElementById("acc-cheque-due").value = a.chequeDue || ""; document.getElementById("acc-note").value = a.note || "";
+      updateAccountsPreview();
+    }
+
+    function saveSection(sec) {
+      if (!vault.days[activeDate]) vault.days[activeDate] = {};
+      const day = vault.days[activeDate];
+      if (sec === "production") day.production = { target: num("prod-target"), actual: num("prod-actual"), note: document.getElementById("prod-note").value.trim() };
+      if (sec === "output") day.output = { finished: num("out-finished"), dispatched: num("out-dispatched"), note: document.getElementById("out-note").value.trim() };
+      if (sec === "sales") day.sales = { amount: num("sales-amount"), orders: num("sales-orders"), note: document.getElementById("sales-note").value.trim() };
+      if (sec === "accounts") day.accounts = { cashRecv: num("acc-cash-recv"), chequeRecv: num("acc-cheque-recv"), payment: num("acc-payment"), chequeIssue: num("acc-cheque-issue"), chequeStatus: document.getElementById("acc-cheque-status").value, chequeDue: document.getElementById("acc-cheque-due").value, note: document.getElementById("acc-note").value.trim() };
+      persistVault(); renderAll(); setStatus(`${SEC_LABELS[sec]} saved.`);
+    }
+
+    function clearSection(sec) { if (vault.days[activeDate]?.[sec]) { delete vault.days[activeDate][sec]; persistVault(); } populateForm(); renderAll(); }
+
+    function getAlertsText() {
+      const day = vault.days[activeDate] || {};
+      const pending = SECTIONS.filter(s => !day[s]);
+      if (!pending.length) return `All 4 sections submitted for ${activeDate}.`;
+      return pending.map(s => `${SEC_LABELS[s]} — ${activeDate} (Pending)`).join("\n");
+    }
+
+    function getMetrics(dt) {
+      const d = vault.days[dt] || {};
+      const sales = d.sales ? Number(d.sales.amount) || 0 : 0;
+      const a = d.accounts || {};
+      const inflow = (Number(a.cashRecv) || 0) + (Number(a.chequeRecv) || 0);
+      const outflow = (Number(a.payment) || 0) + (Number(a.chequeIssue) || 0);
+      return { sales, inflow, outflow, net: inflow - outflow, submitted: SECTIONS.filter(s => Boolean(d[s])).length };
+    }
+
+    function renderAll() {
+      const day = vault.days[activeDate] || {};
+      const m = getMetrics(activeDate);
+      const pending = SECTIONS.filter(s => !day[s]);
+      document.getElementById("activeDateLabel").textContent = activeDate;
+      document.getElementById("reportDateInput").value = activeDate;
+      document.getElementById("statDate").textContent = activeDate;
+      document.getElementById("statSubmitted").textContent = `${m.submitted} / 4`;
+      document.getElementById("statPendingAlerts").textContent = String(pending.length);
+      document.getElementById("alertCountBadge").textContent = `${pending.length} Alerts`;
+      document.getElementById("statNetFlow").textContent = `$ ${fmt(m.net)}`;
+      document.getElementById("statFlowBreakdown").textContent = `In: $ ${fmt(m.inflow)} · Out: $ ${fmt(m.outflow)}`;
+      SECTIONS.forEach(s => { const b = document.getElementById(`badge-${s}`); b.textContent = day[s] ? "Submitted" : "Pending"; b.className = `badge ${day[s] ? "badge-ok" : "badge-pending"}`; });
+
+      document.getElementById("sectionAlertsContainer").innerHTML = pending.length
+        ? pending.map(s => `<div class="alert-box"><strong>${SEC_LABELS[s]}</strong> — ${activeDate}</div>`).join("")
+        : `<div class="alert-box" style="border-color:rgba(16,185,129,0.4);background:rgba(16,185,129,0.08);color:#A7F3D0;">All 4 sections submitted for ${activeDate}.</div>`;
+
+      document.getElementById("pipelineQueueBody").innerHTML = SECTIONS.map(s => {
+        const d = day[s]; let summary = "Pending", note = "—";
+        if (s === "production" && d) { summary = `Target: ${fmt(d.target)} · Actual: ${fmt(d.actual)}`; note = d.note || "—"; }
+        if (s === "output" && d) { summary = `Finished: ${fmt(d.finished)} · Dispatched: ${fmt(d.dispatched)}`; note = d.note || "—"; }
+        if (s === "sales" && d) { summary = `Sales: $ ${fmt(d.amount)} · Orders: ${fmt(d.orders)}`; note = d.note || "—"; }
+        if (s === "accounts" && d) { summary = `In: $ ${fmt(m.inflow)} · Out: $ ${fmt(m.outflow)} · Net: $ ${fmt(m.net)} (${d.chequeStatus})`; note = `${d.note || ""}${d.chequeDue ? ` [Due: ${d.chequeDue}]` : ""}` || "—"; }
+        return `<tr><td>${activeDate}</td><td><strong>${SEC_LABELS[s]}</strong></td><td>${summary}</td><td>${note}</td><td><span class="badge ${d ? "badge-ok" : "badge-pending"}">${d ? "Submitted" : "Pending"}</span></td></tr>`;
+      }).join("");
+
+      const base = new Date(`${activeDate}T00:00:00`), dates = [];
+      for (let i = 6; i >= 0; i--) { const d = new Date(base); d.setDate(base.getDate() - i); dates.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`); }
+      let salesSum = 0, netSum = 0, subTot = 0;
+      document.getElementById("sevenDayPills").innerHTML = dates.map(dt => {
+        const dm = getMetrics(dt);
+        salesSum += dm.sales; netSum += dm.net; subTot += dm.submitted;
+        const dot = dm.submitted === 4 ? "ok" : (dm.submitted > 0 ? "warn" : "");
+        return `<button type="button" class="day-pill ${dt === activeDate ? "is-active" : ""}" onclick="selectDate('${dt}')"><span class="pill-dot ${dot}"></span>${dt} (${dm.submitted}/4)</button>`;
+      }).join("");
+      document.getElementById("hAvgSales").textContent = `$ ${fmt(Math.round(salesSum / 7))}`;
+      document.getElementById("hSumNet").textContent = `$ ${fmt(netSum)}`;
+      document.getElementById("hCompletionRate").textContent = `${Math.round((subTot / 28) * 100)}%`;
+      const diff = m.net - getMetrics(dates[5]).net;
+      document.getElementById("hVsPrev").textContent = diff >= 0 ? `+$ ${fmt(diff)}` : `-$ ${fmt(Math.abs(diff))}`;
+
+      const link = normalizeUrl(document.getElementById("shareLinkInput").value);
+      document.getElementById("managementDigestBox").textContent = [
+        `MN Tech.ai™ Executive Digest (${activeDate})`,
+        `Submitted: ${m.submitted}/4 sections`,
+        `Daily Sales: $ ${fmt(m.sales)}`,
+        `Cash & Cheque Inflow: $ ${fmt(m.inflow)}`,
+        `Cheque Issue & Payments: $ ${fmt(m.outflow)}`,
+        `Daily Net Flow: $ ${fmt(m.net)}`,
+        `7D Net Flow: $ ${fmt(netSum)} · 7D Completion: ${Math.round((subTot / 28) * 100)}%`,
+        `Pending Alerts: ${pending.length ? pending.map(s => SEC_LABELS[s]).join(", ") : "None"}`,
+        link ? `Link: ${link}` : ""
+      ].filter(Boolean).join("\n");
+      document.getElementById("openLinkBtn").href = link || "#sec-digest";
+    }
+
+    function selectDate(dt) { if (!dt) return; activeDate = dt; populateForm(); renderAll(); }
+    ["acc-cash-recv", "acc-cheque-recv", "acc-payment", "acc-cheque-issue"].forEach(id => document.getElementById(id).addEventListener("input", updateAccountsPreview));
+
+    const deptBtn = document.getElementById("deptMenuBtn"), deptPanel = document.getElementById("deptMenuPanel");
+    deptBtn.addEventListener("click", e => { e.stopPropagation(); deptBtn.setAttribute("aria-expanded", String(deptPanel.classList.toggle("is-open"))); });
+    document.querySelectorAll(".dept-trigger").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); b.closest(".dept-group").classList.toggle("is-expanded"); }));
+    document.addEventListener("click", () => { deptPanel.classList.remove("is-open"); deptBtn.setAttribute("aria-expanded", "false"); });
+
+    document.getElementById("datePickerBtn").addEventListener("click", () => { const i = document.getElementById("reportDateInput"); i.showPicker ? i.showPicker() : i.focus(); });
+    document.getElementById("reportDateInput").addEventListener("change", e => selectDate(e.target.value));
+    document.getElementById("todayBtn").addEventListener("click", () => selectDate(getTodayStr()));
+    document.getElementById("generateAllBtn").addEventListener("click", renderAll);
+
+    document.getElementById("shareEmailInput").value = vault.settings.email || "mustafiz330352@gmail.com";
+    document.getElementById("shareWaInput").value = vault.settings.whatsapp || "+8801711330352";
+    document.getElementById("shareLinkInput").value = normalizeUrl(vault.settings.link || "https://mntech.ai/report");
+    ["shareEmailInput", "shareWaInput", "shareLinkInput"].forEach(id => document.getElementById(id).addEventListener("input", () => { persistVault(); renderAll(); }));
+
+    document.getElementById("emailAlertsBtn").addEventListener("click", () => dispatchEmail(document.getElementById("shareEmailInput").value.trim(), `Pending AI Alerts (${activeDate})`, getAlertsText()));
+    document.getElementById("sendEmailBtn").addEventListener("click", () => dispatchEmail(document.getElementById("shareEmailInput").value.trim(), `MN Tech.ai™ Executive Digest (${activeDate})`, document.getElementById("managementDigestBox").textContent));
+    document.getElementById("waAlertsBtn").addEventListener("click", () => { const p = document.getElementById("shareWaInput").value.replace(/[^\d]/g, ""); window.open(p ? `https://wa.me/${p}?text=${encodeURIComponent(getAlertsText())}` : `https://wa.me/?text=${encodeURIComponent(getAlertsText())}`, "_blank", "noopener,noreferrer"); });
+    document.getElementById("sendWaBtn").addEventListener("click", () => { const p = document.getElementById("shareWaInput").value.replace(/[^\d]/g, ""); const t = document.getElementById("managementDigestBox").textContent; window.open(p ? `https://wa.me/${p}?text=${encodeURIComponent(t)}` : `https://wa.me/?text=${encodeURIComponent(t)}`, "_blank", "noopener,noreferrer"); });
+    document.getElementById("copyLinkBtn").addEventListener("click", () => { const l = normalizeUrl(document.getElementById("shareLinkInput").value) || window.location.href; copyToClipboard(l, `Link copied: ${l}`); });
+    document.getElementById("copyAlertsBtn").addEventListener("click", () => copyToClipboard(getAlertsText(), "AI Alerts copied."));
+    document.getElementById("copyDigestBtn").addEventListener("click", () => copyToClipboard(document.getElementById("managementDigestBox").textContent, "Management Digest copied."));
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ date: activeDate, metrics: getMetrics(activeDate), sections: vault.days[activeDate] || {} }, null, 2)], { type: "application/json" }));
+      a.download = `mntech-digest-${activeDate}.json`; a.click();
+    });
+    document.getElementById("printReportBtn").addEventListener("click", () => window.print());
+
+    populateForm(); renderAll();
+  </script>
+</body>
+</html>
